@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario con mucho amor de tu marido Kenyi</title>
+<style>
+:root{--bg:#fbf0ec;--rose:#e9aeb9;--dust:#c97b8c;--deep:#8f4a5c;--cream:#fff8ee;--gold:#c9a24b;--ink:#5a3a40;
+--serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+--hand:"Segoe Script","Bradley Hand","Snell Roundhand","Brush Script MT","Comic Sans MS",cursive}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:var(--serif);color:var(--ink);padding:0 16px 60px;overflow-x:hidden;
+background:radial-gradient(ellipse at 20% 0,#fff 0,transparent 50%),radial-gradient(ellipse at 90% 30%,#f6d5da 0,transparent 55%),var(--bg);
+background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .4 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.p{position:absolute;top:-30px;opacity:0;animation:fall linear forwards}
+.p.up{top:auto;bottom:-30px;animation-name:rise}
+@keyframes fall{10%{opacity:.8}to{transform:translateY(110vh) translateX(40px) rotate(200deg);opacity:0}}
+@keyframes rise{10%{opacity:.7}to{transform:translateY(-110vh) translateX(-30px);opacity:0}}
+.bar{position:sticky;top:0;z-index:20;display:flex;gap:8px;justify-content:flex-end;padding:12px 0}
+.bar button{font:inherit;font-size:.85rem;color:var(--deep);background:rgba(255,248,238,.9);border:1px solid var(--rose);border-radius:20px;padding:7px 14px;cursor:pointer;transition:.2s}
+.bar button:hover{background:#fff;transform:translateY(-1px)}
+.bar button[aria-pressed=true]{background:var(--dust);color:#fff;border-color:var(--dust)}
+header{position:relative;z-index:2;text-align:center;max-width:720px;margin:10px auto 26px}
+h1{font-size:clamp(1.7rem,5vw,2.8rem);font-style:italic;font-weight:400;line-height:1.2;color:var(--deep)}
+.sub{margin-top:12px;font-size:1.05rem;opacity:.85}
+.orn{color:var(--gold);letter-spacing:.6em;margin-top:14px}
+#count{margin-top:18px;font-size:.98rem}
+.prog{max-width:320px;height:6px;margin:10px auto 0;background:#f1d6da;border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold));transition:width .8s}
+#ptxt{font-size:.85rem;margin-top:6px;opacity:.75}
+main{position:relative;z-index:2;max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+.slot{position:relative;border:0;background:none;font:inherit;padding:0;cursor:pointer;perspective:600px;text-align:left}
+.slot.big{grid-column:1/-1;justify-self:center;width:min(100%,400px);margin-top:14px}
+.env{position:relative;aspect-ratio:3/2;width:100%;font-size:16px;transition:transform .35s;filter:drop-shadow(0 6px 8px rgba(120,60,70,.2))}
+.slot:hover .env,.slot:focus-visible .env{transform:translateY(-6px) rotate(-1deg)}
+.slot:focus-visible{outline:2px solid var(--gold);outline-offset:6px;border-radius:6px}
+.slot.locked{cursor:not-allowed;filter:grayscale(.55);opacity:.62}
+.slot.locked:hover .env,.slot.locked:focus-visible .env{transform:none}
+.slot.locked .seal{background:linear-gradient(145deg,#b8a5a7,#8f7c80);box-shadow:none}
+.env .back,.env .front,.env .flap,.env .peek{position:absolute;inset:0;border-radius:4px}
+.env .back{background:var(--c1)}
+.env .front{background:linear-gradient(160deg,var(--c2),var(--c1));clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:3;border-radius:4px}
+.env .flap{background:linear-gradient(var(--c3),var(--c2));clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;z-index:5;transition:transform .7s,z-index 0s .35s;backface-visibility:visible}
+.slot:hover .flap{transform:rotateX(22deg)}
+.env .peek{inset:9% 7% 7% 7%;background:var(--cream);z-index:2;transition:transform 1s;box-shadow:0 0 0 1px #ecd9c8 inset;display:grid;place-items:center;font-family:var(--hand);color:var(--dust);font-size:1.2em}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.rise .peek{transform:translateY(-62%)}
+.seal{position:absolute;left:50%;top:56%;width:22%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:6;display:grid;place-items:center;
+background:radial-gradient(circle at 35% 30%,#e5a3af,var(--dust) 60%,var(--deep));color:#fff;font-size:1.05em;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:opacity .3s}
+.env.open .seal{opacity:0}
+.num{position:absolute;left:0;right:0;bottom:9%;text-align:center;z-index:4;font-size:1.5em;font-style:italic;color:var(--deep)}
+.deco{position:absolute;right:8%;bottom:10%;z-index:4;color:var(--gold);font-size:.95em}
+.tick{position:absolute;left:8%;top:10%;z-index:6;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--dust);font-size:12px;display:none;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.slot.done .tick{display:grid}
+.slot.big .env{font-size:22px}
+.slot.big .seal{width:26%;background:radial-gradient(circle at 35% 30%,#f7e29a,var(--gold) 60%,#8d6d1f);font-size:1.6em;animation:glow 2.6s infinite}
+@keyframes glow{50%{box-shadow:0 0 18px 6px rgba(231,196,100,.6)}}
+.slot.big .num{font-size:1.2em;bottom:6%}
+.v0{--c1:#f3c9d0;--c2:#f8dce0;--c3:#fbe8ea}.v1{--c1:#efd6c5;--c2:#f7e6d8;--c3:#fbf0e6}.v2{--c1:#e7b8c4;--c2:#f1ccd5;--c3:#f7dde3}.v3{--c1:#f5d9d2;--c2:#fbe8e3;--c3:#fff3ef}.v4{--c1:#dcb5bd;--c2:#eac9cf;--c3:#f4dadd}
+.vg{--c1:#f2dfae;--c2:#f8ebc7;--c3:#fdf4dc}
+#ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(90,45,55,.55);backdrop-filter:blur(4px);padding:14px}
+#ov.on{display:grid;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+#stage{width:min(86vw,400px);transition:opacity .5s,transform .6s}
+#stage .env{font-size:21px}
+#stage.gone{opacity:0;transform:scale(.8) translateY(40px);pointer-events:none;position:absolute}
+#letter{display:none;position:relative;width:min(94vw,560px);max-height:90vh;overflow:auto;background:var(--cream);padding:34px 30px 26px;border-radius:6px;
+background-image:repeating-linear-gradient(transparent 0 33px,rgba(201,123,140,.13) 33px 34px);box-shadow:0 0 0 1px #ecd9c8,0 0 0 8px var(--cream),0 0 0 9px #e9cfd2,0 24px 60px rgba(60,20,30,.4)}
+#letter.show{display:block;animation:unfold .9s cubic-bezier(.2,.8,.2,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(60px) scale(.7) rotateX(50deg)}}
+#letter.xmas{background-color:#fffaf0;box-shadow:0 0 0 1px var(--gold),0 0 0 8px #fffaf0,0 0 0 9px var(--gold),0 0 50px rgba(231,196,100,.5),0 24px 60px rgba(60,20,30,.4)}
+#letter .d{font-size:.85rem;color:var(--dust);font-style:italic}
+#letter h2{font-weight:400;font-style:italic;font-size:1.5rem;color:var(--deep);margin:4px 0 14px}
+#letter .t p{font-family:var(--hand);font-size:1.2rem;line-height:34px;margin-bottom:0;text-indent:1.2em}
+#letter .t p.f{margin-top:14px;font-size:1.3rem;color:var(--deep);text-indent:0}
+#letter .sg{font-family:var(--hand);font-size:1.25rem;text-align:right;margin-top:10px;color:var(--deep)}
+#x{display:block;margin:18px auto 0;font:inherit;background:var(--dust);color:#fff;border:0;border-radius:22px;padding:9px 26px;cursor:pointer;transition:.2s}
+#x:hover{background:var(--deep)}
+footer{text-align:center;margin-top:50px;font-size:.85rem;opacity:.6;position:relative;z-index:2}
+@media(max-width:520px){main{grid-template-columns:repeat(2,1fr);gap:22px 14px}#letter{padding:26px 20px 20px}#letter .t p{font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.p{display:none}}
+</style>
+</head>
+<body>
+<div id="fx"></div>
+<div class="bar">
+  <button id="bMusic" aria-pressed="false">♪ Música</button>
+  <button id="bSfx" aria-pressed="true">🔔 Sonidos</button>
+</div>
+<header>
+  <h1>25 días, 25 formas de recordarte lo especial que eres para mí y lo mucho que te amo.</h1>
+  <p class="sub">Cada día guarda un pedacito de todo lo que siento por ti. Abre un sobre y descubre esas pequeñas cosas que quizás no siempre te digo, pero que llevo en el corazón.</p>
+  <div class="orn">✦ ♥ ✦</div>
+  <p id="count"></p>
+  <div class="prog"><i id="pbar"></i></div>
+  <p id="ptxt"></p>
+</header>
+<main id="grid"></main>
+<footer>Hecho con mucho amor, para ti mi princesita hermosa.</footer>
+
+<div id="ov" role="dialog" aria-modal="true" aria-label="Carta">
+  <div id="stage"></div>
+  <article id="letter"><div class="d" id="ld"></div><h2 id="lt"></h2><div class="t" id="lb"></div><div class="sg" id="ls"></div><button id="x">Cerrar carta</button></article>
+</div>
+
+<script>
+const PARA = "Shiumara", DE = "Kenyi";
+
+const CARTAS = [
+["Día 1 - Nuestra primera Navidad ❤️","Mi pequeña princesita, hoy comienza diciembre y con él algo que me hace muchísima ilusión nuestra primera Navidad estando siempre juntitos ya sabes te amooo mucho mucho muchooooo. ❤️ Quizás para otras personas sea una Navidad más, pero para mí tiene un significado diferente porque esta vez tengo a alguien tan especial con quien compartirla tú el amor de vida. Quiero que sepas que te amo muchísimo, que agradezco tenerte en mi vida y que no hay día en el que no desee verte feliz. Quiero cuidarte, acompañarte, escucharte y demostrarte con mis acciones lo importante que eres para mí. Siempre te amaré, respetare y cuidaré de ti ya que tambien eres mi refugio y mi motivacion de seguir adelante dia a dia nose que haria sin tí, mi amorcito. Espero que este mes nos regale momentos preciosos, sonrisas y recuerdos que algún día podamos volver a recordar con una sonrisa. Qué bonito es poder vivir esta Navidad contigo. Te amooo, ya besame ❤️"],
+["Día 2 - Qué bonito haberte encontrado","A veces me pongo a pensar en todas las casualidades que tuvieron que pasar para que nuestros caminos se cruzaran osea escribirte. Si en aquel momento alguien me hubiera dicho que esa persona terminaría convirtiéndose en alguien tan importante para mí, probablemente no lo habría imaginado osea si ya te estaba haciendo ley de atracción. Y míranos ahora juntitos, amorcito. Me alegra muchísimo haberte conocido, descubrir poco a poco tu forma de ser y encontrar en ti a una persona a quien amo tanto y que merece ser muy valorada, respetada y cuidada. No sé cómo habría sido mi vida si no hubiéramos coincidido, pero sí sé que hoy no cambiaría lo que siento por ti (y no lo hare siempre te amare muchisimo juntitos por siempre). Quiero seguir conociéndote, valorándote y dándote todo el amor que mereces."],
+["Día 3 - Un recuerdo muy nuestro","¿Te acuerdas de nuestra primera salida al Parque de las Aguas? ❤️ Yo sí, y créeme que guardo ese recuerdo con muchísimo cariño. Fue uno de esos momentos que quizá parecían sencillos, pero que terminaron teniendo un significado enorme para mí. Me gusta recordar cómo empezaron las cosas entre nosotros y pensar en todo lo que vino después. También quiero desearte mucha tranquilidad para estos días de tus examenes manifestando buenas notas, mi vida. Espero que obtengas ese buen promedio que tanto deseas para elegir en al primera fecha a tus profes. Confía en ti, que eres capaz de conseguir muchas cosas. Yo estaré aquí para apoyarte y recordarte lo mucho que te admiro mi amooor."],
+["Día 4 - Nuestra fecha especial ❤️","Hoy es nuestro día 4, una fecha que tiene un significado muy bonito para mí porque me recuerda aquel momento en el que comenzamos oficialmente nuestra historia. Y si hay algo que quiero hoy es verteee, abrazarte y pasar juntitos nuestra fecha especial. Me hace muchísima ilusión compartir este día contigo, aunque sea haciendo algo sencillo o un ratito jojojojo cambioo, porque lo importante para mí es tenerte cerquita y meternos lengua. Quiero seguir sumando meses, recuerdos y motivos para sonreír a tu lado. Espero que hoy también te vaya muy bien con tus examenes amor aunque ya pasaste, pero igual ya sabes todo positivo siempre mi amorcito. Pero, sobre todo, quiero que sepas que me siento feliz de tenerte en mi vida. Te amo muchisimo, mi princesita hermosa. ❤️"],
+["Día 5 - Tus pequeñas ocurrencias","Hay algo de ti que me encanta y son esas ocurrencias que tienes, esas cosas que dices o haces y que a veces me sacan una sonrisa cuando menos lo espero. Me gusta tu manera de ser, incluso esos pequeños detalles que quizá tú no notas, pero que para mí te hacen única. Hasta cuando te pones renegona, te veo muy tierna y tienes una forma muy tuya de hacerme sonreír. No quiero que cambies tu esencia; quiero seguir descubriendo cada parte de ti y amarte mucho mas en esos días en los que no todo sale bien. Mi amor, mereces sentirte querida, valorada y cuidada, y eso siempre voy hacerte sentir y mucho mas ojitoo."],
+["Día 6 - Una celebración que imaginé","Mi amor, hubo algo que me hacía muchísima ilusión y te comente hace poco poder festejar contigo el final de tus exámenes luego de claro esta. Me imaginaba compartiendo ese momento, celebrando que habías terminado y disfrutando de verte tranquila después de todo el esfuerzo que pusiste. Algo significativo de mi parte y tenerte conmigo, salir, reírnos y hacerte sentir lo orgulloso que estoy de ti. Quizás no siempre las cosas salen exactamente como las imaginamos, pero esa ilusión sigue siendo bonita para mí. Quiero que sepas que me encanta verte alcanzar tus metas y que siempre tendrás a alguien que te anime, te acompañe y celebre tus logros. Besitooo yoyoyoyo tu marido kenyi. ❤️"],
+["Día 7 - Aquel 3 de enero","Hay una fecha que siempre voy a recordar con una sonrisa: aquel 3 de enero. Ese día llevaba dentro algo que quería decirte desde hacía tiempo. Ya no te veía solamente como una amiga, porque lo que sentía por ti había cambiado y cada vez era más especial. Recuerdo los nervios, la conversación en el parque me emocionooo, los abrazos y ese momento en el que pude acercarme más a ti sentadito a tu lado. Me gusta pensar en ese día porque fue una de las primeras páginas de nuestra historia. Gracias por haberme permitido conocerte de esa manera y por formar parte de tantos recuerdos que hoy guardo con cariño y mucho amor. COMO TE AMOOOOOOOO AMOOOOR"],
+["Día 8 - Nuestro primer beso","Si pudiera regresar por un instante a aquel momento de nuestro primer beso, lo haría solamente para volver a sentir esos nervios y esa felicidad que tenía estando contigo. Fue un momento sencillo y demasiado bonitooo y exotico, pero para mí significó muchísimo. A veces los recuerdos más pequeños terminan siendo los más especiales, y ese es uno de ellos. Me encanta tener una historia contigo, con momentos que son solamente nuestros y que nadie más podría entender de la misma manera. Quiero seguir regalándote besos, abrazos y momentos en los que puedas sentir cuánto te amo, mi vida."],
+["Día 9 - Cuando comenzamos oficialmente","Y llegó aquel momento, aproximadamente a la dos de la madrugada del 4 de enero en aquel lugar, cuando te pregunté si querías ser mi enamora y que te acuerdes jajajajja besitoo. Recuerdo lo especial que fue escuchar tu respuesta y saber que desde entonces comenzaríamos a compartir algo diferente. No fue solamente una pregunta para mí; fue la ilusión de empezar una relación contigo y de poder llamarte mi amor en adelante y prontoo... mi esposa aunque ya eres ya firmamos vale (Falta el anillo lo se, pero por ahora tienes el anillo de promesa que es donde te doy casi todo mi amor hacia tí y que el proximo anillo mas significativo sera uno de compromiso). Hoy quiero seguir demostrando que aquella decisión tiene mucho valor para mí. No quiero quedarme solamente con lo bonito de recordar cómo empezamos, quiero seguir haciendo cosas que te demuestren que me importas y que mi amor por ti es sincero."],
+["Día 10 - Nuestras aventuras","Si hay algo que me gusta recordar contigo son nuestras salidas y aventuras. Hemos conocido lugares, caminado, disfrutado de paisajes y vivido experiencias que se han quedado guardadas en mi memoria. Huanano el burro correteandome jajajjasjjsajs, Antankallo y Palacala son nombres que para mí ya tienen un significado especial porque forman parte de nuestra historia. Me encanta que tengamos recuerdos fuera de lo cotidiano, de esos que después podemos contar y recordar entre risas. Quiero seguir compartiendo aventuras contigo y estar pendiente de que disfrutes cada momento. Porque no importa tanto el lugar, sino la persona que tengo a mi lado."],
+["Día 11 - Palacala y sus cinco o seis horas aprox como profesionales que somos","Mi amor, cómo olvidar Palacala aquella caminata de cinco o seis horas y nosotros regresando cuando ya estaba oscuro. 😂 Creo que ese día comprobamos que nuestras aventuras pueden ser bonitas, pero también bastante agotadoras no lo creo hasta ahora. Aun así, es uno de esos recuerdos que me encanta tener contigo. Quizás en el camino hubo cansancio y yo motivandote, pero también hubo momentos que hicieron que todo valiera la pena con el chorrito que vimos jajajaj, pero me quedo mas con lo que los dos caminamos juntos e ir por el agua modo supervivencia. Quiero que sigamos teniendo estas experiencias, cuidándonos mutuamente y disfrutando hasta de las pequeñas cosas. Eso sí, para la próxima vamos mentalizados, porque todavía nos esperan muchas aventuras y lo sabes."],
+["Día 12 - No todo tiene que ser perfecto","Amorcito, sé que no todos nuestros días han sido fáciles. Hemos tenido diferencias, momentos de confusión y situaciones en las que quizá no supimos entendernos de la mejor manera. Pero también creo que esas experiencias nos han enseñado cosas importantes. No quiero que nuestra historia se base en fingir que nunca pasa nada; quiero que podamos hablar, escucharnos y comprendernos incluso cuando pensamos diferente. Me importas demasiado como para tratar tus sentimientos como algo pequeño. Quiero aprender a cuidarte también en los momentos difíciles, con paciencia, respeto y mucho amor."],
+["Día 13 - También quiero mejorar por ti","Hoy quiero hablarte un poquito de mí. Sé que no soy perfecto y que también he cometido errores. Hay cosas que pude haber hecho mejor, palabras que quizá no expresé correctamente y momentos en los que pude escucharte más. No te escribo esto para quedarme en lo que salió mal, sino porque quiero que sepas que me importa mejorar. Quiero aprender a entenderte, tener más paciencia y demostrarte todo mi amor que tengo de una manera que también te haga sentir tranquila. Te amo, y precisamente por eso quiero que mis acciones acompañen todo lo bonito que te digo."],
+["Día 14 - Una oportunidad que significa mucho","Lo que estamos viviendo ahora tiene un valor especial para mí porque no se trata simplemente de volver a lo mismo. Se trata de tener la oportunidad de hacer las cosas de una mejor manera, con más comprensión y con las ganas de ambos de que esto funcione. Me emociona saber que podemos seguir escribiendo nuestra historia, aprendiendo de lo vivido y disfrutando lo que tenemos hoy. No te prometo que todos los días serán perfectos, pero sí quiero poner de mi parte para que te sientas amada, respetada y acompañada. Gracias por compartir conmigo esta etapa tan linda de estar conmigo, mi pequeña princesita."],
+["Día 15 - Lo orgulloso que estoy de ti","Quiero que sepas que admiro muchas cosas de ti. Me gusta verte proponerte metas, esforzarte por conseguir lo que quieres y seguir avanzando a tu manera. A veces quizá no te das cuenta de todo lo que eres capaz de lograr, pero yo sí veo muchas cualidades en ti. No quiero que dudes de tu valor por un mal día o por algo que no salió como esperabas. Eres una persona muy especial para mí y me encanta poder acompañarte mientras vas cumpliendo tus objetivos. Siempre voy a desear verte crecer, sonreír y sentirte orgullosa de ti misma."],
+["Día 16 - Todos esos sueños que tienes","Me gusta imaginarte cumpliendo tus sueños, alcanzando aquello que tanto deseas y sintiendo esa felicidad de saber que todo tu esfuerzo valió la pena. Quiero estar presente para escucharte cuando me cuentes tus planes, animarte cuando algo se complique y celebrar contigo cada pequeño avance. No quiero ser alguien que limite tus sueños, sino alguien que te impulse a seguir adelante. Mi amor, no dejes de creer en ti. Yo quiero seguir admirándote, apoyándote y recordándote que tienes muchísimo por delante. TE AMOOOO INFINITAMENTE"],
+["Día 17 - Siempre apareces en mis pensamientos","Hay momentos en los que estoy haciendo cualquier cosa y, sin darme cuenta, apareces en mis pensamientos. Me acuerdo de algo que dijiste, de alguna conversación o simplemente de tu carita hermosa, y termino sonriendo. Es bonito tener a alguien que puede alegrarte el día incluso cuando no está físicamente contigo. A veces quisiera detener un ratito mis actividades solamente para escribirte, saber cómo estás o contarte alguna tontería. Así de presente estás en mi vida, mi amor. Me encanta quererte y encontrar tantas razones para pensar en ti."],
+["Día 18 - Cuando me haces falta","No voy a negar que hay días en los que quisiera tenerte cerquita, abrazarte, besarte y olvidarme por un momento de todo lo demás. Extraño esas pequeñas cosas que compartimos cuando estamos juntos, nuestras conversaciones y la tranquilidad de poder mirarte. Pero también quiero que sepas que, aunque no siempre podamos estar cerca, mi amor no depende de la distancia ni de la cantidad de horas que pasemos juntos. Me gusta saber de ti, acompañarte desde donde esté y hacerte sentir que tienes a alguien que te ama muchísimo. Cuando nos volvamos a ver, quiero darte uno de esos abrazos que parecen no terminar. QUIERO VERTE SIEMPRE AMORCITO"],
+["Día 19 - Nuestra lista de lugares pendientes","Mi amor, espero que tengas presente que todavía tenemos muchos lugares pendientes por conocer. Y sí, estoy hablando especialmente del Nevado Rajuntay. 😂 No creas que me he olvidado, porque ese viaje sigue en mis planes y no está cancelado, solamente está esperando su momento. También tenemos esos otros lugares de los que ya hemos hablado y que estoy seguro de que visitaremos juntos JUNTOS LOS DOS DE LA MANO. Así que ve mentalizándote, mi princesita, porque todavía nos esperan caminatas, paisajes, fotos y muchas anécdotas. Quiero seguir descubriendo el mundo contigo y cuidar de ti en cada aventura."],
+["Día 20 - Una pequeña advertencia","Tengo que advertirte algo siempre estaremos juntos te hago acordar, amorcito: todavía pienso molestarte con mis ocurrencias, sacarte sonrisas cuando menos te lo esperes y buscar cualquier excusa para darte un abrazo te amito mucho. No siempre seré serio, porque sabes que también me gusta hacerte reír y compartir contigo esas tonterías que terminan convirtiéndose en recuerdos. Quiero que conmigo puedas ser tú misma, reírte sin motivo, contarme cualquier cosa y sentirte amada. Me encanta esa complicidad que vamos formando y quiero seguir cuidándola con mucho amor mi pequeña."],
+["Día 21 - Lo que significas para mí","Quizá no siempre encuentre las palabras exactas para explicarte lo importante que eres en mi vida. Pero quiero que sepas que no eres alguien más en mi historia. Eres esa persona con la que quiero compartir mis días, mis alegrías, mis preocupaciones y también mis planes. Me importa cómo te sientes, qué te preocupa y qué cosas te hacen feliz. No quiero que sientas que tienes que ocultarme lo que llevas dentro. Quiero ser alguien con quien puedas hablar y sentirte acompañada. Te amo muchísimo, mi vida, y valoro tenerte conmigo."],
+["Día 22 - Nuestra complicidad","Me gustan esas cosas que solamente nosotros entendemos yo se y tu sabes que boquita, las conversaciones que pueden pasar de un tema a otro, las bromas que quizá para los demás no tienen sentido y esos pequeños momentos en los que basta una mirada para entendernos. Son detalles que hacen que estar contigo sea diferente. No necesito que siempre hagamos algo extraordinario para disfrutar de tu compañía. A veces basta con conversar, reírnos o simplemente estar juntitos. Quiero seguir descubriendo nuevas formas de compartir contigo y que nunca nos falten motivos para sonreír. Gracias por ser mi compañera, mi amorcito y mi todo de tantos momentos bonitos."],
+["Día 23 - Lo que quiero seguir viviendo contigo","Cuando pienso en el futuro, me emociona imaginar todos los recuerdos que todavía podemos crear. No hablo de tener cada detalle planeado, sino de seguir compartiendo experiencias, cumplir metas, conocer lugares y acompañarnos en las diferentes etapas de nuestras vidas. Quiero verte feliz por tus logros y que tú también puedas sentirte orgullosa de los míos. Quiero que podamos celebrar las cosas buenas y apoyarnos cuando las cosas no sean tan sencillas. Mi amor, deseo que nos falten las ganas de cuidarnos, respetarnos y seguir disfrutando de esta historia que compartimos."],
+["Día 24 - Nuestra primera Nochebuena","Mi pequeña princesita hermosa, hoy es Nochebuena y no puedo evitar sentir una emoción especial al pensar en que estamos viviendo estas fechas como pareja. Me hubiera gustado poder guardar cada momento bonito de este mes para volver a vivirlo cuando quisiera. Espero que hoy tengas una noche llena de tranquilidad, alegría y mucho cariño. Quiero que sepas que, aunque a veces no encuentre la manera perfecta de expresarlo, eres alguien a quien amo profundamente. Gracias por permitirme compartir contigo esta etapa tan bonita. Te mando un abrazo enorme, besito con lengua y todo el amor que tengo para ti. TE AMOOO Y TE EXTRAÑO YA HAY QUE VERNOS ❤️"],
+["Día 25 - Nuestra primera Navidad y muchas más por venir 🎄❤️","Mi amor, llegamos al día 25 y quiero que esta última carta sea una de las más especiales. Hoy estamos viviendo nuestra primera Navidad juntitos, algo que desde el primer día de este calendario me hacía muchísima ilusión. Me pone feliz saber que esta vez tengo a mi lado a una persona con quien compartir estas fechas, crear recuerdos y disfrutar de momentos que guardaré siempre en mi corazón. Y sabes algo, mi princesita, yo no quiero que esta sea solamente una Navidad bonita; quiero que sea la primera de muchísimas Navidades más que podamos compartir juntos. Quiero que también pasemos juntos Año Nuevo, recibir la llegada de cada nuevo año abrazándote, haciendo nuestros deseos y mirando todo lo que todavía nos queda por vivir. Quiero seguir celebrando contigo, conocer más lugares, cumplir nuestros planes, superar los días complicados y llenar nuestra historia de recuerdos. Sé que no todo será perfecto, pero quiero seguir poniendo de mi parte para amarte, respetarte y cuidarte como mereces lo repito varias veces porque te meceres eso mi amorcito. Siempre te amaré y cuidaré de ti, mi vida. Gracias por formar parte de mi presente y por permitirme imaginar tantos momentos a tu lado. Feliz Navidad, mi pequeña princesita. Que esta sea la primera de muchísimas que nos esperan y que no nos falten motivos para elegir compartirlas juntos. Te amo con todo mi corazón. ❤️ FELIZ NAVIDAD MI AMOOOR Y NO TE OLVIDES MI REGALO🎄"]
+];
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+let opened = new Set(store.get("adv_open",[]));
+let sfxOn = store.get("adv_sfx",true);
+let musicOn = false;
+const DECO = ["♥","★","❀","❄","✦"];
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+function envHTML(n,peekText){
+  const big=n===25;
+  return `<div class="env ${big?"vg":"v"+(n%5)}"><div class="back"></div><div class="peek">${peekText||""}</div><div class="front"></div><div class="flap"></div><div class="seal">${big?"♥":DECO[(n+2)%5]}</div><div class="num">${n}</div>${big?"":`<div class="deco">${DECO[n%5]}</div>`}<div class="tick">✓</div></div>`;
+}
+
+// Desbloqueo progresivo según la fecha del dispositivo.
+function availableThroughToday(){
+  const now = new Date();
+  const month = now.getMonth();
+  if(month < 11) return 0;
+  if(month > 11) return 25;
+  return Math.min(25,now.getDate());
+}
+
+function render(){
+  const g=$("#grid");
+  g.innerHTML="";
+  for(let n=1;n<=25;n++){
+    const b=document.createElement("button");
+    const unlocked=n<=availableThroughToday();
+    b.className="slot"+(n===25?" big":"")+(opened.has(n)?" done":"")+(unlocked?"":" locked");
+    b.setAttribute("aria-label",unlocked?`Sobre del ${n} de diciembre`:`Sobre del ${n} de diciembre. Se habilita el ${n} de diciembre`);
+    b.disabled=!unlocked;
+    b.innerHTML=envHTML(n);
+    b.onclick=()=>{if(unlocked)openLetter(n)};
+    g.appendChild(b);
+  }
+
+  const unlocked=availableThroughToday();
+  $("#count").textContent=unlocked===0
+    ?"Las cartas se irán habilitando día a día, del 1 al 25 de diciembre. ❤️"
+    :unlocked===25
+      ?"Ya puedes abrir las 25 cartas. ❤️"
+      :`Hoy puedes abrir hasta la carta ${unlocked} de diciembre. Las demás se habilitarán en su día. ❤️`;
+
+  $("#pbar").style.width=(opened.size/25*100)+"%";
+  $("#ptxt").textContent=`Has abierto ${opened.size} de 25 cartas`;
+}
+
+let timers=[];
+function openLetter(n){
+  if(n>availableThroughToday())return;
+
+  sfx();
+  const [t,txt]=CARTAS[n-1];
+  const st=$("#stage"),L=$("#letter"),ov=$("#ov");
+
+  st.className="";
+  L.className="";
+  st.innerHTML=envHTML(n,"♥");
+  ov.classList.add("on");
+
+  $("#ld").textContent=`${n} de diciembre`;
+  $("#lt").textContent=t;
+
+  const lb=$("#lb");
+  lb.innerHTML="";
+  txt.split("|").forEach((p,i,a)=>{
+    const e=document.createElement("p");
+    e.textContent=p;
+    if(n===25&&i===a.length-1)e.className="f";
+    lb.appendChild(e);
+  });
+
+  $("#ls").textContent=n===25?`Siempre seré tuyo, ${DE}`:`Para ${PARA}, con mucho amor · ${DE}`;
+
+  const env=st.firstChild;
+  const k=reduce?.1:1;
+
+  timers.forEach(clearTimeout);
+  timers=[
+    setTimeout(()=>env.classList.add("open"),250*k),
+    setTimeout(()=>{env.classList.add("rise");chime()},900*k),
+    setTimeout(()=>{
+      st.classList.add("gone");
+      L.className="show"+(n===25?" xmas":"");
+      burst(n===25?26:10);
+    },2000*k)
+  ];
+
+  opened.add(n);
+  store.set("adv_open",[...opened]);
+}
+
+function closeLetter(){
+  timers.forEach(clearTimeout);
+  $("#ov").classList.remove("on");
+  $("#letter").className="";
+  render();
+}
+
+$("#x").onclick=closeLetter;
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeLetter()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeLetter()});
+
+function particle(ch,up,col){
+  if(reduce)return;
+  const p=document.createElement("span");
+  p.className="p"+(up?" up":"");
+  p.textContent=ch;
+  p.style.left=Math.random()*100+"vw";
+  p.style.fontSize=(10+Math.random()*16)+"px";
+  p.style.color=col;
+  p.style.animationDuration=(7+Math.random()*7)+"s";
+  $("#fx").appendChild(p);
+  setTimeout(()=>p.remove(),15000);
+}
+
+setInterval(()=>{if(!document.hidden)particle("♥",true,"#e9aeb9")},1500);
+setInterval(()=>{if(!document.hidden)particle(Math.random()<.5?"❄":"✦",false,Math.random()<.5?"#fff":"#c9a24b")},900);
+
+function burst(n){
+  for(let i=0;i<n;i++)setTimeout(()=>particle(i%3?"♥":"✦",true,i%3?"#e9aeb9":"#c9a24b"),i*90);
+}
+
+let ac,master;
+function ctx(){
+  if(!ac){
+    const A=window.AudioContext||window.webkitAudioContext;
+    if(!A)return null;
+    ac=new A();
+    master=ac.createGain();
+    master.gain.value=.9;
+    master.connect(ac.destination);
+  }
+  if(ac.state==="suspended")ac.resume();
+  return ac;
+}
+
+function note(f,d,v,type,when){
+  const a=ctx();
+  if(!a)return;
+  const t=a.currentTime+(when||0);
+  const o=a.createOscillator(),g=a.createGain();
+  o.type=type||"triangle";
+  o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(v,t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o.stop(t+d+.05);
+}
+
+function sfx(){
+  if(!sfxOn)return;
+  const a=ctx();
+  if(!a)return;
+  const len=a.sampleRate*.35;
+  const buf=a.createBuffer(1,len,a.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=buf;
+  f.type="bandpass";
+  f.frequency.value=2400;
+  g.gain.value=.12;
+  s.connect(f);
+  f.connect(g);
+  g.connect(master);
+  s.start();
+}
+
+function chime(){
+  if(!sfxOn)return;
+  [880,1108.7,1318.5].forEach((f,i)=>note(f,1.2,.07,"sine",i*.14));
+}
+
+const CH=[
+  [261.6,329.6,392,523.3],
+  [220,261.6,329.6,440],
+  [174.6,220,261.6,349.2],
+  [196,246.9,293.7,392]
+];
+const PAT=[0,1,2,3,2,1,2,3];
+let step=0,mt;
+
+function music(){
+  if(!musicOn)return;
+  const c=CH[(step>>3)%4];
+  note(c[PAT[step%8]],1.4,.045);
+  if(step%8===0)note(c[0]/2,3,.05,"sine");
+  step++;
+  mt=setTimeout(music,430);
+}
+
+$("#bMusic").onclick=e=>{
+  musicOn=!musicOn;
+  e.currentTarget.setAttribute("aria-pressed",musicOn);
+  clearTimeout(mt);
+  if(musicOn){ctx();music()}
+};
+
+$("#bSfx").onclick=e=>{
+  sfxOn=!sfxOn;
+  e.currentTarget.setAttribute("aria-pressed",sfxOn);
+  store.set("adv_sfx",sfxOn);
+};
+
+$("#bSfx").setAttribute("aria-pressed",sfxOn);
+
+render();
+</script>
+</body>
+</html>
